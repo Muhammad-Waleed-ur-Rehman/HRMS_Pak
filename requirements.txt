@@ -1,0 +1,12 @@
+# These are standard Python packages for interacting with Supabase and building APIs
+# Install these by running: pip install -r requirements.txt
+
+# Supabase Client for Python
+supabase>=2.3.4
+
+# Environment Variable Management
+python-dotenv>=1.0.1
+
+# Optional: If you plan to build a custom backend API layer
+fastapi>=0.110.0
+uvicorn>=0.29.0

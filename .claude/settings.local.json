@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(& \"venv\\\\Scripts\\\\pip.exe\" install -r requirements.txt)",
+      "PowerShell(& \"venv\\\\Scripts\\\\uvicorn.exe\" main:app --reload --port 5500)",
+      "PowerShell(Start-Process \"src\\\\index.html\")",
+      "PowerShell(python -m http.server 8000 --directory src)"
+    ]
+  }
+}

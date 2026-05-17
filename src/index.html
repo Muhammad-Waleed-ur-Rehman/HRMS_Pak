@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Pakistan | Multi-Tenant Dashboard</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles_v3.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-layer-group"></i> HRMS<span class="highlight">PK</span>
+                </div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-tab="employees"><i class="fa-solid fa-users"></i> Employees</li>
+                <li data-tab="attendance"><i class="fa-solid fa-clock"></i> Attendance</li>
+                <li data-tab="payroll"><i class="fa-solid fa-file-invoice-dollar"></i> Payroll</li>
+                <li data-tab="training"><i class="fa-solid fa-graduation-cap"></i> Training</li>
+                <li data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="details">
+                        <span class="name" id="userName">HR Manager</span>
+                        <span class="company" id="companyName">TechCorp (Pvt) Ltd</span>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Search employees, documents...">
+                </div>
+                <div class="topbar-actions">
+                    <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                    <button class="notification-btn"><i class="fa-regular fa-bell"></i></button>
+                    <button class="primary-btn" id="addEmployeeBtn"><i class="fa-solid fa-plus"></i> Add Employee</button>
+                </div>
+            </header>
+
+            <!-- Views (Controlled via JS SPA routing) -->
+            <div class="view-container">
+                
+                <!-- 1. Dashboard View -->
+                <div id="view-dashboard" class="view active">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-title">Welcome back!</h1>
+                            <p class="page-subtitle">Here is what's happening today.</p>
+                        </div>
+                        <button id="checkInBtn" class="primary-btn" style="background: var(--primary); padding: 10px 20px; font-weight: bold;">
+                            <i class="fa-solid fa-fingerprint"></i> Check In Now
+                        </button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card glass">
+                            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Employees</h3>
+                                <h2 id="totalEmployees">24</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Present Today</h3>
+                                <h2 id="presentToday">21</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                                <i class="fa-solid fa-bed"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>On Leave</h3>
+                                <h2 id="onLeave">3</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity glass mt-4">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="margin: 0;">Recent Check-ins</h3>
+                            <div class="search-bar" style="width: 220px; height: 36px; padding: 0 12px; border: 1px solid var(--border-color);">
+                                <i class="fa-solid fa-search" style="font-size: 12px;"></i>
+                                <input type="text" id="dashboardAttendanceFilter" placeholder="Filter by name..." style="font-size: 13px;">
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <!-- Populated by Javascript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Employees Directory View -->
+                <div id="view-employees" class="view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-title">Employee Directory</h1>
+                            <p class="page-subtitle">Manage your team and their details.</p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <div class="search-bar" style="width: 250px; border: 1px solid var(--border-color);">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" id="employeeSearchInput" placeholder="Search by name, role...">
+                            </div>
+                            <select id="employeeDeptFilter" class="glass" style="padding: 10px 16px; border-radius: 8px; font-size: 14px; outline: none; border: 1px solid var(--border-color); color: var(--text-main); background: var(--glass-bg); cursor: pointer;">
+                                <option value="">All Departments</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Human Resources">Human Resources</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Sales">Sales</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="employees-grid" id="employeesGrid">
+                        <!-- Employee Cards Populated by Javascript -->
+                    </div>
+                </div>
+                
+                <!-- 3. Attendance Detailed View -->
+                <div id="view-attendance" class="view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-title">Attendance Logs</h1>
+                            <p class="page-subtitle">View full company attendance history.</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;" id="attendanceFiltersContainer">
+                            <button class="filter-chip active" data-status="">All Logs</button>
+                            <button class="filter-chip" data-status="Present">Present Only</button>
+                            <button class="filter-chip" data-status="Late">Late Only</button>
+                        </div>
+                    </div>
+                    <div class="glass" style="padding: 20px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Date</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailedAttendanceTableBody">
+                                <!-- Populated by Javascript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Payroll View -->
+                <div id="view-payroll" class="view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-title">Payroll Management</h1>
+                            <p class="page-subtitle">Run automated payroll calculations including FBR Tax & EOBI.</p>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <button id="exportPayrollBtn" class="primary-btn" style="background: #10b981;"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                            <button id="runPayrollBtn" class="primary-btn"><i class="fa-solid fa-play"></i> Run Payroll for May 2026</button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Payroll Summary Stats -->
+                    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 25px; gap: 15px;">
+                        <div class="stat-card glass" style="padding: 15px 20px;">
+                            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; width:44px; height:44px; font-size:18px;">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 style="font-size:11px;">Total Gross Salary</h3>
+                                <h3 style="font-size:18px; font-weight:700; color:var(--text-main);" id="summaryGross">PKR 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card glass" style="padding: 15px 20px;">
+                            <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; width:44px; height:44px; font-size:18px;">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 style="font-size:11px;">Total FBR Taxes</h3>
+                                <h3 style="font-size:18px; font-weight:700; color:var(--text-main);" id="summaryTax">PKR 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card glass" style="padding: 15px 20px;">
+                            <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e; width:44px; height:44px; font-size:18px;">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 style="font-size:11px;">Total Net Payout</h3>
+                                <h3 style="font-size:18px; font-weight:700; color:var(--text-main);" id="summaryNet">PKR 0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass" style="padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3 style="margin: 0; font-size: 16px;">Generated Payslips</h3>
+                            <div class="search-bar" style="width: 250px; background: rgba(0,0,0,0.03); border: 1px solid var(--border-color);">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" id="payrollSearchInput" placeholder="Filter by employee name...">
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Month/Year</th>
+                                    <th>Basic Salary</th>
+                                    <th>Tax Ded.</th>
+                                    <th>EOBI Ded.</th>
+                                    <th>Net Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody">
+                                <!-- Payroll Data via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- More views can be added here... -->
+
+                <!-- 5. Training View -->
+                <div id="view-training" class="view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-title">Training Module</h1>
+                            <p class="page-subtitle">Onboarding and compliance videos for employees.</p>
+                        </div>
+                        <div>
+                            <input type="file" id="videoFileInput" accept="video/mp4,video/webm" style="display: none;">
+                            <button id="uploadVideoBtn" class="primary-btn"><i class="fa-solid fa-upload"></i> Upload New Video</button>
+                        </div>
+                    </div>
+                    <div class="employees-grid" id="trainingGrid">
+                        <!-- Dynamic Videos from Supabase Storage -->
+                        <div class="glass" style="padding: 20px; border-radius: 12px; text-align: center; grid-column: 1 / -1;">
+                            <p style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading training modules...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Settings View -->
+                <div id="view-settings" class="view">
+                    <h1 class="page-title">Company Settings</h1>
+                    <p class="page-subtitle">Manage company details and integrations.</p>
+                    <div class="glass" style="padding: 25px; border-radius: 12px; display: flex; flex-direction: column; gap: 20px;">
+                        <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                            <h3 style="margin: 0 0 5px 0; color: var(--text-main);"><i class="fa-solid fa-building"></i> Company Information</h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin: 0;">Specify baseline tenant identification parameters.</p>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="input-group">
+                                <label>Tax Regulation Framework</label>
+                                <input type="text" value="Pakistan FBR Slabs 2024/2025" disabled style="background: rgba(0,0,0,0.1); cursor: not-allowed;">
+                            </div>
+                            <div class="input-group">
+                                <label>Default Base Currency</label>
+                                <input type="text" value="PKR (₨)" disabled style="background: rgba(0,0,0,0.1); cursor: not-allowed;">
+                            </div>
+                            <div class="input-group">
+                                <label>Workplace Grace Time Threshold</label>
+                                <input type="text" value="09:15 AM (Flexible Check-In)" disabled style="background: rgba(0,0,0,0.1); cursor: not-allowed;">
+                            </div>
+                            <div class="input-group">
+                                <label>EOBI Contribution Rate</label>
+                                <input type="text" value="1% of Salary (Max PKR 500)" disabled style="background: rgba(0,0,0,0.1); cursor: not-allowed;">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px; background: rgba(34, 197, 94, 0.1); border: 1px dashed rgba(34, 197, 94, 0.4); padding: 12px 15px; border-radius: 8px; color: #22c55e; font-size: 13px;">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Enterprise Security Enabled: Row Level Security (RLS) is actively protecting this tenant pipeline.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Authentication Overlay (Hidden by default to show UI) -->
+                <div class="auth-overlay" id="authOverlay" style="display: none;">
+                    <div class="auth-box glass">
+                        <h2>HRMS Login</h2>
+                        <p>Secure Multi-Tenant Access</p>
+                        <form id="loginForm">
+                            <div class="input-group">
+                                <label>Email</label>
+                                <input type="email" id="email" placeholder="hr@company.com" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Password</label>
+                                <input type="password" id="password" required>
+                            </div>
+                            <button type="submit" class="primary-btn full-width">Login to Dashboard</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Add Employee Modal (Hidden by default) -->
+                <div class="modal-overlay" id="addEmployeeModal" style="display: none;">
+                    <div class="modal-box glass" style="max-width: 500px; padding: 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin: 0; color: var(--text-main);">Add New Employee</h2>
+                            <button id="closeModalBtn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        
+                        <form id="addEmployeeForm"><input type="hidden" id="empIdInput" value="">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="input-group" style="margin-bottom: 10px;">
+                                    <label>First Name</label>
+                                    <input type="text" id="empFirstName" required>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 10px;">
+                                    <label>Last Name</label>
+                                    <input type="text" id="empLastName" required>
+                                </div>
+                            </div>
+                            
+                            <div class="input-group" style="margin-bottom: 10px;">
+                                <label>Work Email</label>
+                                <input type="email" id="empEmail" required>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 10px;">
+                                <label>Temporary Password</label>
+                                <input type="password" id="empPassword" required>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="input-group" style="margin-bottom: 10px;">
+                                    <label>Department</label>
+                                    <input type="text" id="empDepartment" required>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 10px;">
+                                    <label>Designation</label>
+                                    <input type="text" id="empDesignation" required>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="input-group" style="margin-bottom: 10px;">
+                                    <label>Base Salary (PKR)</label>
+                                    <input type="number" id="empSalary" required>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 20px;">
+                                    <label>CNIC</label>
+                                    <input type="text" id="empCNIC" placeholder="XXXXX-XXXXXXX-X" required>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="primary-btn full-width" id="submitEmployeeBtn">Create Employee</button>
+                        </form>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Supabase JS Library from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Application Logic -->
+    <script src="js/app_v3.js"></script>
+</body>
+</html>
